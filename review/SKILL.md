@@ -18,7 +18,7 @@ argument-hint: "[PR number | branch | path] [--deep] [--fix]"
 - Locate reliable requirements: user task, linked issue/PR, matching plan, or current-session requirements. Skip spec checks if none; never invent requirements.
 - Risk-map authorization, payments/accounting, persistence, migrations, external effects, jobs, security, concurrency, shared infrastructure, and API contracts. Risk sets depth, not coverage. Judge scale against realistic workload and deployment conditions; disclose material assumptions.
 - Batch large diffs by coherent area, track coverage, and disclose omissions.
-- Parallel agents only with `--deep` or explicit request, when permitted and available. Assign independent, complementary angles/areas with scope, rules, and spec. Agents review only; primary reviewer verifies candidates, consolidates coverage, and resolves disagreements. Otherwise review directly using the same criteria.
+- Parallel agents only with `--deep` or explicit request, when permitted and available. Assign independent, complementary angles/areas with scope, rules, and spec. Agents review only and must not delegate further. Primary reviewer verifies candidates, consolidates coverage, and resolves disagreements. Otherwise review directly using the same criteria.
 
 ## 2. Inspect relevant angles
 
@@ -40,19 +40,26 @@ Review relevant tests, including unchanged coverage. Flag missing tests only for
 
 ## 3. Verify and prioritize
 
-**Finding quality:** Exact file/line, preferably changed code; concrete trigger, consequence or maintenance cost; supporting evidence; smallest practical fix. For conventions, quote exact rule and source; for spec gaps, cite exact unmet requirement and source.
+**Finding quality:** Exact file/line, preferably changed code; concrete trigger, consequence or maintenance cost; supporting evidence; smallest practical fix. Report only issues the author would reasonably want to fix. For conventions, quote exact rule and source; for spec gaps, cite exact unmet requirement and source.
 
 - Keep severity (impact), confidence (evidence), and origin (introduced, exposed, worsened, pre-existing) separate.
 - Recheck surrounding code, guards, callers, tests, and actual framework behavior. Confirm failing states are reachable, unused code is unused, and fixes preserve intended behavior without introducing new risks.
 - Deduplicate underlying defects, not distinct failure modes. Drop disproven, speculative, and non-actionable issues. Report unresolved concerns only when concrete and consequential; state what needs verification.
-- Rank by severity, then confidence and user impact. Correctness, security, data integrity, and material spec gaps outrank cleanup. Report at most 10, no minimum; exceed only for distinct, verified critical defects.
+- Rank by severity, then confidence and user impact. Correctness, security, data integrity, and material spec gaps outrank cleanup.
+- Prioritize the 10 most consequential findings; include additional distinct, verified material defects. No minimum; never pad the report.
+
+**Severity:**
+- `P0`: Critical failure or release blocker.
+- `P1`: Serious defect requiring urgent attention.
+- `P2`: Material issue that should be fixed.
+- `P3`: Low-impact issue still worth fixing.
 
 ## 4. Report
 
 - Prefer `ReportFindings` when available. Inspect schema; call once (post-fix excepted). Full finding in `summary`, title ≤60 characters in `short_summary`, trigger/consequence in `failure_scenario`. Include location, category, fix, and confidence where supported; otherwise include fix in `summary`.
 - If the schema uses `important`, `pre_existing`, and `nit`, map introduced/exposed/worsened material defects to `important`, unaffected relevant pre-existing defects to `pre_existing`, and minor issues to `nit`. Preserve internal impact ranking. `level` means review effort.
 - If supported, use `CONFIRMED` for verified findings, `PLAUSIBLE` for unresolved findings with explicit uncertainty. Use supported fields/enums only. Do not duplicate tool findings in prose.
-- Otherwise use a severity-ordered numbered list: `file:Lline — severity: problem. Trigger/consequence. Fix.` Use exact symbols and locations. Label pre-existing defects and uncertainty. Keep findings terse; expand when complex reasoning requires it.
+- Otherwise use a severity-ordered numbered list: `file:Lline — [P0–P3]: problem. Trigger/consequence. Fix.` Use exact symbols and locations. Label pre-existing defects and uncertainty. Keep findings terse; expand when complex reasoning requires it.
 - No praise, filler, vague hedging, or process recap. If clean, say no actionable findings found. Disclose meaningful coverage limits, workload assumptions, and tests not run. Never claim checks ran when they did not.
 
 ## 5. Optional `--fix`
